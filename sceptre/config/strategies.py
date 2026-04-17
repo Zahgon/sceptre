@@ -21,19 +21,7 @@ def list_join(a, b):
     :returns: A joined list from the two parameters.
     :rtype: list
     """
-    if a and not isinstance(a, list):
-        raise TypeError("{} is not a list".format(a))
-
-    if b and not isinstance(b, list):
-        raise TypeError("{} is not a list".format(b))
-
-    if a is None:
-        return deepcopy(b)
-
-    if b is not None:
-        return deepcopy(a + b)
-
-    return deepcopy(a)
+    pass
 
 
 def dict_merge(a, b):
@@ -47,18 +35,7 @@ def dict_merge(a, b):
     :returns: A merged dict.
     :rtype: dict
     """
-    if a and not isinstance(a, dict):
-        raise TypeError("{} is not a dict".format(a))
-    if b and not isinstance(b, dict):
-        raise TypeError("{} is not a dict".format(b))
-
-    if a is None:
-        return deepcopy(b)
-
-    if b is not None:
-        return deepcopy({**a, **b})
-
-    return deepcopy(a)
+    pass
 
 
 def child_wins(a, b):
@@ -71,7 +48,7 @@ def child_wins(a, b):
     :type b: object
     :returns: b
     """
-    return b
+    pass
 
 
 def child_or_parent(a, b):
@@ -84,7 +61,7 @@ def child_or_parent(a, b):
     :type b: object
     :returns: b
     """
-    return b or a
+    pass
 
 
 LIST_STRATEGIES = {

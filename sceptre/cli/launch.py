@@ -189,8 +189,7 @@ class Launcher:
         click.echo(message)
 
     def _print_deletions(self, stacks_to_prune: List[Stack]):
-        delete_message = "During launch, the following stacks will be will be deleted, if they exist:"
-        self._print_stacks_with_message(stacks_to_prune, delete_message)
+        pass
 
     def _confirm_launch(self, prune: bool):
         operation_name = "launch"

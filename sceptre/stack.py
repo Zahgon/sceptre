@@ -270,54 +270,13 @@ class Stack:
         self.hooks = hooks or {}
 
     def _ensure_boolean(self, config_name: str, value: Any) -> bool:
-        if not isinstance(value, bool):
-            raise InvalidConfigFileError(
-                f"{self.name}: Value for {config_name} must be a boolean, not a {type(value).__name__}"
-            )
-        return value
+        pass
 
     def _cast_parameters(
         self, parameters: Dict[str, Any]
     ) -> Dict[str, Union[str, List[Union[str, Resolver]], Resolver]]:
         """Cast CloudFormation parameters to valid types"""
-
-        def cast_value(value: Any) -> Union[str, List[Union[str, Resolver]], Resolver]:
-            if isinstance(value, bool):
-                return "true" if value else "false"
-            elif isinstance(value, (int, float)):
-                return str(value)
-            elif isinstance(value, list):
-                return [cast_value(item) for item in value]
-            elif isinstance(value, Resolver):
-                return value
-            return value
-
-        def is_valid(value: Any) -> bool:
-            return (
-                isinstance(value, str)
-                or (
-                    isinstance(value, list)
-                    and all(
-                        isinstance(item, str) or isinstance(item, Resolver)
-                        for item in value
-                    )
-                )
-                or isinstance(value, Resolver)
-            )
-
-        if not isinstance(parameters, dict):
-            raise InvalidConfigFileError(
-                f"{self.name}: parameters must be a dictionary of key-value pairs, got {parameters}"
-            )
-
-        casted_parameters = {k: cast_value(v) for k, v in parameters.items()}
-
-        if not all(is_valid(value) for value in casted_parameters.values()):
-            raise InvalidConfigFileError(
-                f"{self.name}: Values for parameters must be strings, lists or resolvers, got {casted_parameters}"
-            )
-
-        return casted_parameters
+        pass
 
     def __repr__(self):
         return (
@@ -363,38 +322,7 @@ class Stack:
 
         :returns: ConnectionManager.
         """
-        if self._connection_manager is None:
-            cache_connection_manager = True
-            try:
-                sceptre_role = self.sceptre_role
-            except RecursiveResolve:
-                # This would be the case when sceptre_role is set with a resolver (especially stack_output)
-                # that uses the stack's connection manager. This creates a temporary condition where
-                # you need the iam role to get the iam role. To get around this, it will temporarily
-                # use None as the sceptre_role but will re-attempt to resolve the value in future accesses.
-                # Since the Stack Output resolver (the most likely culprit) uses the target stack's
-                # sceptre_role rather than the current stack's one anyway, it actually doesn't matter,
-                # since the stack defining that sceptre_role won't actually be using that sceptre_role.
-                self.logger.debug(
-                    "Resolving sceptre_role requires the Stack connection manager. Temporarily setting "
-                    "the sceptre_role to None until it can be fully resolved."
-                )
-                sceptre_role = None
-                cache_connection_manager = False
-
-            connection_manager = ConnectionManager(
-                self.region,
-                self.profile,
-                self.external_name,
-                sceptre_role,
-                self.sceptre_role_session_duration,
-            )
-            if cache_connection_manager:
-                self._connection_manager = connection_manager
-            else:  # Return early without caching the connection manager.
-                return connection_manager
-
-        return self._connection_manager
+        pass
 
     @property
     def template(self):
@@ -404,16 +332,7 @@ class Stack:
         :returns: The Stack's template.
         :rtype: Template
         """
-        if self._template is None:
-            self._template = Template(
-                name=self.name,
-                handler_config=self.template_handler_config,
-                sceptre_user_data=self.sceptre_user_data,
-                stack_group_config=self.stack_group_config,
-                s3_details=self.s3_details,
-                connection_manager=self.connection_manager,
-            )
-        return self._template
+        pass
 
     @property
     @deprecated(
@@ -426,7 +345,7 @@ class Stack:
         """The path argument from the template_handler config. This field is deprecated as of v4.0.0
         and will be removed in v5.0.0.
         """
-        return self.template_handler_config["path"]
+        pass
 
     @template_path.setter
     @deprecated(
@@ -436,7 +355,7 @@ class Stack:
         details="Use the template Stack Config key instead.",
     )
     def template_path(self, value: str):
-        self.template_handler_config = {"type": "file", "path": value}
+        pass
 
     def _set_field_with_deprecated_alias(
         self,
@@ -451,21 +370,4 @@ class Stack:
     ):
         # This is a generic truthiness check. All current default values are falsy, so this should work.
         # If we ever use this function where the default value is NOT falsy, this will be a problem.
-        preferred_config_name = preferred_config_name or preferred_attribute_name
-        deprecated_config_name = deprecated_config_name or deprecated_attribute_name
-
-        if preferred_value and deprecated_value:
-            raise InvalidConfigFileError(
-                f"Both '{preferred_config_name}' and '{deprecated_config_name}' are set. You should only set a "
-                f"value for {preferred_config_name} because {deprecated_config_name} is deprecated."
-            )
-        elif preferred_value:
-            setattr(self, preferred_attribute_name, preferred_value)
-        elif deprecated_value:
-            setattr(self, deprecated_attribute_name, deprecated_value)
-        elif required:
-            raise InvalidConfigFileError(
-                f"{preferred_config_name} is a required Stack Config."
-            )
-        else:  # In case they're both falsy, we should just set the value using the preferred value.
-            setattr(self, preferred_attribute_name, preferred_value)
+        pass

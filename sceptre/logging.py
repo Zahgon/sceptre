@@ -16,5 +16,4 @@ class StackLoggerAdapter(LoggerAdapter):
     def process(
         self, msg: str, kwargs: MutableMapping[str, Any]
     ) -> Tuple[Any, MutableMapping[str, Any]]:
-        msg = f"{self.stack_name} - {msg}"
-        return super().process(msg, kwargs)
+        pass

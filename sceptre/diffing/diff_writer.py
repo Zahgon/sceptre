@@ -50,7 +50,7 @@ class DiffWriter(Generic[DiffType]):
 
     @property
     def has_difference(self) -> bool:
-        return self.has_config_difference or self.has_template_difference
+        pass
 
     def write(self):
         """Writes the diff to the output stream."""
@@ -140,11 +140,11 @@ class DeepDiffWriter(DiffWriter[DeepDiff]):
 
     @property
     def has_config_difference(self) -> bool:
-        return len(self.config_diff) > 0
+        pass
 
     @property
     def has_template_difference(self) -> bool:
-        return len(self.template_diff) > 0
+        pass
 
     def dump_diff(self, diff: DeepDiff) -> str:
         as_diff_dict = diff.to_dict()
@@ -193,11 +193,11 @@ class DiffLibWriter(DiffWriter[List[str]]):
 
     @property
     def has_config_difference(self) -> bool:
-        return len(self.config_diff) > 0
+        pass
 
     @property
     def has_template_difference(self) -> bool:
-        return len(self.template_diff) > 0
+        pass
 
     def dump_diff(self, diff: List[str]) -> str:
         # Difflib doesn't care about the output format since it only outputs strings. We would have

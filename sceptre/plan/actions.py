@@ -339,31 +339,7 @@ class StackActions:
         :returns: Information about the Stack's resources.
         :rtype: dict
         """
-        self.logger.debug("%s - Describing stack resources", self.stack.name)
-        try:
-            response = self.connection_manager.call(
-                service="cloudformation",
-                command="describe_stack_resources",
-                kwargs={"StackName": self.stack.external_name},
-            )
-        except botocore.exceptions.ClientError as e:
-            if e.response["Error"]["Message"].endswith("does not exist"):
-                return {self.stack.name: []}
-            raise
-
-        self.logger.debug(
-            "%s - Describe Stack resource response: %s", self.stack.name, response
-        )
-
-        desired_properties = ["LogicalResourceId", "PhysicalResourceId"]
-
-        formatted_response = {
-            self.stack.name: [
-                {k: v for k, v in item.items() if k in desired_properties}
-                for item in response["StackResources"]
-            ]
-        }
-        return formatted_response
+        pass
 
     def describe_outputs(self):
         """
@@ -372,28 +348,14 @@ class StackActions:
         :returns: The stack's outputs.
         :rtype: list
         """
-        self.logger.debug("%s - Describing stack outputs", self.stack.name)
-        response = self.describe()
-
-        return {self.stack.name: response["Stacks"][0].get("Outputs", [])}
+        pass
 
     def continue_update_rollback(self):
         """
         Rolls back a Stack in the UPDATE_ROLLBACK_FAILED state to
         UPDATE_ROLLBACK_COMPLETE.
         """
-        self.logger.debug("%s - Continuing update rollback", self.stack.name)
-        continue_update_rollback_kwargs = {"StackName": self.stack.external_name}
-        continue_update_rollback_kwargs.update(self._get_role_arn())
-        self.connection_manager.call(
-            service="cloudformation",
-            command="continue_update_rollback",
-            kwargs=continue_update_rollback_kwargs,
-        )
-        self.logger.info(
-            "%s - Successfully initiated continuation of update rollback",
-            self.stack.name,
-        )
+        pass
 
     def set_policy(self, policy_path):
         """
@@ -422,16 +384,7 @@ class StackActions:
         :returns: The Stack's Stack Policy.
         :rtype: str
         """
-        self.logger.debug("%s - Getting Stack Policy", self.stack.name)
-        response = self.connection_manager.call(
-            service="cloudformation",
-            command="get_stack_policy",
-            kwargs={"StackName": self.stack.external_name},
-        )
-        json_formatting = json.loads(
-            response.get("StackPolicyBody", json.dumps("No Policy Information"))
-        )
-        return {self.stack.name: json_formatting}
+        pass
 
     @add_stack_hooks
     def create_change_set(self, change_set_name):
@@ -657,54 +610,24 @@ class StackActions:
         :returns: The Stack's Change Sets.
         :rtype: dict or list
         """
-        response = self._list_change_sets()
-        summaries = response.get("Summaries", [])
-
-        if url:
-            summaries = self._convert_to_url(summaries)
-
-        return {self.stack.name: summaries}
+        pass
 
     def _list_change_sets(self):
-        self.logger.debug("%s - Listing change sets", self.stack.name)
-        try:
-            return self.connection_manager.call(
-                service="cloudformation",
-                command="list_change_sets",
-                kwargs={"StackName": self.stack.external_name},
-            )
-        except botocore.exceptions.ClientError:
-            return []
+        pass
 
     def _convert_to_url(self, summaries):
         """
         Convert the list_change_sets response from
         CloudFormation to a URL in the AWS Console.
         """
-        new_summaries = []
-
-        for summary in summaries:
-            stack_id = summary["StackId"]
-            change_set_id = summary["ChangeSetId"]
-
-            region = self.stack.region
-            encoded = urllib.parse.urlencode(
-                {"stackId": stack_id, "changeSetId": change_set_id}
-            )
-
-            new_summaries.append(
-                f"https://{region}.console.aws.amazon.com/cloudformation/home?"
-                f"region={region}#/stacks/changesets/changes?{encoded}"
-            )
-
-        return new_summaries
+        pass
 
     def generate(self):
         """
         Returns the Template for the Stack. An alias for
         dump_template for historical reasons.
         """
-        return self.dump_template()
+        pass
 
     @add_stack_hooks
     def validate(self):
@@ -1087,25 +1010,7 @@ class StackActions:
             If drift detection times out after 5 minutes, we return
             TIMED_OUT.
         """
-        try:
-            self._get_status()
-        except StackDoesNotExistError:
-            self.logger.info(f"{self.stack.name} - Does not exist.")
-            return {
-                "DetectionStatus": "STACK_DOES_NOT_EXIST",
-                "StackDriftStatus": "STACK_DOES_NOT_EXIST",
-            }
-
-        response = self._detect_stack_drift()
-        detection_id = response["StackDriftDetectionId"]
-
-        try:
-            response = self._wait_for_drift_status(detection_id)
-        except TimeoutError as exc:
-            self.logger.info(f"{self.stack.name} - {exc}")
-            response = {"DetectionStatus": "TIMED_OUT", "StackDriftStatus": "TIMED_OUT"}
-
-        return response
+        pass
 
     @add_stack_hooks
     def drift_show(self, drifted: bool = False) -> Tuple[str, dict]:
@@ -1115,18 +1020,7 @@ class StackActions:
         :param drifted: Filter out IN_SYNC resources.
         :returns: The detection status and resource drifts.
         """
-        response = self.drift_detect()
-        detection_status = response["DetectionStatus"]
-
-        if detection_status in ["DETECTION_COMPLETE", "DETECTION_FAILED"]:
-            response = self._describe_stack_resource_drifts()
-        elif detection_status in ["TIMED_OUT", "STACK_DOES_NOT_EXIST"]:
-            response = {"StackResourceDriftStatus": detection_status}
-        else:
-            raise Exception("Not expected to be reachable")
-
-        response = self._filter_drifts(response, drifted)
-        return (detection_status, response)
+        pass
 
     def _wait_for_drift_status(self, detection_id: str) -> dict:
         """
@@ -1135,96 +1029,40 @@ class StackActions:
         :param detection_id: The drift detection ID.
         :returns: The response from describe_stack_drift_detection_status.
         """
-        timeout = 300
-        sleep_interval = 10
-        elapsed = 0
-
-        while True:
-            if elapsed >= timeout:
-                raise TimeoutError(f"Timed out after {elapsed} seconds")
-
-            self.logger.info(f"{self.stack.name} - Waiting for drift detection")
-            response = self._describe_stack_drift_detection_status(detection_id)
-            detection_status = response["DetectionStatus"]
-
-            self._log_drift_status(response)
-
-            if detection_status == "DETECTION_IN_PROGRESS":
-                time.sleep(sleep_interval)
-                elapsed += sleep_interval
-            else:
-                return response
+        pass
 
     def _log_drift_status(self, response: dict) -> None:
         """
         Log the drift status while waiting for
         drift detection to complete.
         """
-        keys = [
-            "StackDriftDetectionId",
-            "DetectionStatus",
-            "DetectionStatusReason",
-            "StackDriftStatus",
-        ]
-
-        for key in keys:
-            if key in response:
-                self.logger.debug(f"{self.stack.name} - {key} - {response[key]}")
+        pass
 
     def _detect_stack_drift(self) -> dict:
-        self.logger.info(f"{self.stack.name} - Detecting Stack Drift")
-
-        return self.connection_manager.call(
-            service="cloudformation",
-            command="detect_stack_drift",
-            kwargs={"StackName": self.stack.external_name},
-        )
+        pass
 
     def _describe_stack_drift_detection_status(self, detection_id: str) -> dict:
-        self.logger.info(f"{self.stack.name} - Describing Stack Drift Detection Status")
-
-        return self.connection_manager.call(
-            service="cloudformation",
-            command="describe_stack_drift_detection_status",
-            kwargs={"StackDriftDetectionId": detection_id},
-        )
+        pass
 
     def _describe_stack_resource_drifts(self) -> dict:
         """
         Detects stack resource_drifts for a running stack.
         """
-        self.logger.info(f"{self.stack.name} - Describing Stack Resource Drifts")
-
-        return self.connection_manager.call(
-            service="cloudformation",
-            command="describe_stack_resource_drifts",
-            kwargs={"StackName": self.stack.external_name},
-        )
+        pass
 
     def _filter_drifts(self, response: dict, drifted: bool) -> dict:
         """
         The filtered response after filtering out StackResourceDriftStatus.
         :param drifted: Filter out IN_SYNC resources from CLI --drifted.
         """
-        if "StackResourceDrifts" not in response:
-            return response
-
-        result = {"StackResourceDrifts": []}
-        include_all_drift_statuses = not drifted
-
-        for drift in response["StackResourceDrifts"]:
-            is_drifted = drift["StackResourceDriftStatus"] != "IN_SYNC"
-            if include_all_drift_statuses or is_drifted:
-                result["StackResourceDrifts"].append(drift)
-
-        return result
+        pass
 
     @add_stack_hooks
     def dump_config(self):
         """
         Dump the config for a stack.
         """
-        return self.stack.config
+        pass
 
     @add_stack_hooks_with_aliases([generate.__name__])
     def dump_template(self):

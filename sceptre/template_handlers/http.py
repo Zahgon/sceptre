@@ -40,50 +40,7 @@ class Http(TemplateHandler):
         """
         handle template from web
         """
-        url = self.arguments["url"]
-        path = pathlib.Path(urlparse(url).path)
-
-        if path.suffix not in self.supported_template_extensions:
-            raise UnsupportedTemplateFileTypeError(
-                "Template has file extension %s. Only %s are supported.",
-                path.suffix,
-                ",".join(self.supported_template_extensions),
-            )
-
-        retries = self._get_handler_option(
-            HANDLER_RETRIES_OPTION_PARAM, DEFAULT_RETRIES_OPTION
-        )
-        timeout = self._get_handler_option(
-            HANDLER_TIMEOUT_OPTION_PARAM, DEFAULT_TIMEOUT_OPTION
-        )
-        try:
-            template = self._get_template(url, retries=retries, timeout=timeout)
-            if (
-                path.suffix
-                in self.jinja_template_extensions + self.python_template_extensions
-            ):
-                file = tempfile.NamedTemporaryFile(prefix=path.stem)
-                self.logger.debug("Template file saved to: %s", file.name)
-                with file as f:
-                    f.write(template)
-                    f.seek(0)
-                    f.read()
-                    if path.suffix in self.jinja_template_extensions:
-                        template = helper.render_jinja_template(
-                            f.name,
-                            {"sceptre_user_data": self.sceptre_user_data},
-                            self.stack_group_config.get("j2_environment", {}),
-                        )
-                    elif path.suffix in self.python_template_extensions:
-                        template = helper.call_sceptre_handler(
-                            f.name, self.sceptre_user_data
-                        )
-
-        except Exception as e:
-            helper.print_template_traceback(path)
-            raise e
-
-        return template
+        pass
 
     def _get_template(self, url: str, retries: int, timeout: int) -> str:
         """
@@ -93,14 +50,7 @@ class Http(TemplateHandler):
         :param timeout: The timeout for the session in seconds.
         :raises: :class:`requests.exceptions.HTTPError`: When a download error occurs
         """
-        self.logger.debug("Downloading file from: %s", url)
-        session = self._get_retry_session(retries=retries)
-        response = session.get(url, timeout=timeout)
-
-        # If the response was unsuccessful, raise an error.
-        response.raise_for_status()
-
-        return response.content
+        pass
 
     def _get_retry_session(
         self,
@@ -113,18 +63,7 @@ class Http(TemplateHandler):
         Get a request session with retries.  Retry options are explained in the request libraries
         https://urllib3.readthedocs.io/en/latest/reference/urllib3.util.html#module-urllib3.util.retry
         """
-        session = session or requests.Session()
-        retry = Retry(
-            total=retries,
-            read=retries,
-            connect=retries,
-            backoff_factor=backoff_factor,
-            status_forcelist=status_forcelist,
-        )
-        adapter = HTTPAdapter(max_retries=retry)
-        session.mount("http://", adapter)
-        session.mount("https://", adapter)
-        return session
+        pass
 
     def _get_handler_option(self, name, default):
         """
@@ -134,9 +73,4 @@ class Http(TemplateHandler):
         :param default: The default value if option is not set.
         :rtype: int
         """
-        if HANDLER_OPTION_KEY in self.stack_group_config:
-            option = self.stack_group_config.get(HANDLER_OPTION_KEY)
-            if name in option:
-                return option.get(name)
-
-        return default
+        pass

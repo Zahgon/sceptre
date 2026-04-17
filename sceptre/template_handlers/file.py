@@ -27,31 +27,7 @@ class File(TemplateHandler):
         }
 
     def handle(self):
-        input_path = Path(self.arguments["path"])
-        path = self._resolve_template_path(str(input_path))
-
-        if input_path.suffix not in self.supported_template_extensions:
-            raise UnsupportedTemplateFileTypeError(
-                "Template has file extension %s. Only %s are supported.",
-                input_path.suffix,
-                ",".join(self.supported_template_extensions),
-            )
-
-        try:
-            if input_path.suffix in self.standard_template_extensions:
-                with open(path) as template_file:
-                    return template_file.read()
-            elif input_path.suffix in self.jinja_template_extensions:
-                return helper.render_jinja_template(
-                    path,
-                    {"sceptre_user_data": self.sceptre_user_data},
-                    self.stack_group_config.get("j2_environment", {}),
-                )
-            elif input_path.suffix in self.python_template_extensions:
-                return helper.call_sceptre_handler(path, self.sceptre_user_data)
-        except Exception as e:
-            helper.print_template_traceback(path)
-            raise e
+        pass
 
     def _resolve_template_path(self, template_path):
         """
@@ -61,8 +37,4 @@ class File(TemplateHandler):
         Note that os.path.join defers to an absolute path
         if the input is absolute.
         """
-        return path.join(
-            self.stack_group_config["project_path"],
-            "templates",
-            normalise_path(template_path),
-        )
+        pass

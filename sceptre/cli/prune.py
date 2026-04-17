@@ -70,10 +70,7 @@ class Pruner:
 
     @property
     def prune_count(self) -> 0:
-        plan = self._create_plan()
-        if self._plan_has_obsolete_stacks(plan):
-            return len(list(plan))
-        return 0
+        pass
 
     def prune(self) -> int:
         plan = self._create_plan()

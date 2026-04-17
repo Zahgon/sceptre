@@ -113,15 +113,7 @@ class StackOutput(StackOutputBase):
         """
         Adds dependency to a Stack.
         """
-        try:
-            dep_stack_name, self.output_key = self.argument.split("::")
-        except ValueError as err:
-            raise SceptreException(
-                "!stack_output arg should match STACK_NAME::OUTPUT_KEY"
-            ) from err
-
-        self.dependency_stack_name = sceptreise_path(normalise_path(dep_stack_name))
-        self.stack.dependencies.append(self.dependency_stack_name)
+        pass
 
     def resolve(self):
         """

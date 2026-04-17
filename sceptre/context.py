@@ -108,7 +108,7 @@ class SceptreContext(object):
         :returns: The absolute path to the config directory
         :rtype: str
         """
-        return path.join(self.project_path, self.config_path)
+        pass
 
     def full_command_path(self):
         """
@@ -118,7 +118,7 @@ class SceptreContext(object):
         :returns: The absolute path to the path that will be executed
         :rtype: str
         """
-        return path.join(self.project_path, self.config_path, self.command_path)
+        pass
 
     def full_templates_path(self):
         """
@@ -127,7 +127,7 @@ class SceptreContext(object):
         :returns: The absolute path to the  templates directory
         :rtype: str
         """
-        return path.join(self.project_path, self.templates_path)
+        pass
 
     def command_path_is_stack(self):
         """
@@ -136,9 +136,7 @@ class SceptreContext(object):
         :returns: True if the command path is a file
         :rtype: bool
         """
-        return path.isfile(
-            path.join(self.project_path, self.config_path, self.command_path)
-        )
+        pass
 
     def clone(self) -> "SceptreContext":
         """Creates a new, deep clone of the context with all the same values."""

@@ -45,29 +45,7 @@ def _retry_boto_call(func):
 
     @functools.wraps(func)
     def decorated(*args, **kwargs):
-        max_retries = 30
-        attempts = 1
-        mdelay = 1
-        delay_cap = 45
-        while attempts < max_retries:
-            try:
-                return func(*args, **kwargs)
-            except ClientError as e:
-                if e.response["Error"]["Code"] == "Throttling":
-                    logger.error("Request limit exceeded, pausing {}...".format(mdelay))
-                    time.sleep(mdelay)
-
-                    # Using De-correlated Jitter Algorithm
-                    # We are picking number between a ceiling (delay_cap) of 45 seconds and the
-                    # last delay multiplied by 2.5, rounding to two decimal places.
-                    mdelay = min(delay_cap, round((random.uniform(1, mdelay * 2.5)), 2))
-
-                    attempts += 1
-                else:
-                    raise
-        raise RetryLimitExceededError(
-            "Exceeded request limit {0} times. Aborting.".format(max_retries)
-        )
+        pass
 
     return decorated
 

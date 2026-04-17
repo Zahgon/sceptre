@@ -42,19 +42,7 @@ def catch_exceptions(func):
         exits sceptre with a non-zero exit code. In debug mode, the original
         exception is re-raised to assist debugging.
         """
-        try:
-            return func(*args, **kwargs)
-        except (
-            SceptreException,
-            BotoCoreError,
-            ClientError,
-            Boto3Error,
-            TemplateError,
-        ) as error:
-            if logging_level() == logging.DEBUG:
-                raise
-            write(error)
-            sys.exit(1)
+        pass
 
     return decorated
 
@@ -403,9 +391,7 @@ class ColouredFormatter(logging.Formatter):
         :type record: str
         :returns: str
         """
-        response = super(ColouredFormatter, self).format(record)
-        coloured_response = self.stack_status_colourer.colour(response)
-        return coloured_response
+        pass
 
 
 class CustomJsonEncoder(json.JSONEncoder):
@@ -423,7 +409,7 @@ class CustomJsonEncoder(json.JSONEncoder):
         :returns: The stringified object.
         :rtype: str
         """
-        return str(item)
+        pass
 
 
 CFN_FNS = [
@@ -452,44 +438,11 @@ CFN_TAGS = [
 
 
 def _getatt_constructor(loader, node):
-    if isinstance(node.value, six.text_type):
-        return node.value.split(".", 1)
-    elif isinstance(node.value, list):
-        seq = loader.construct_sequence(node)
-        for item in seq:
-            if not isinstance(item, six.text_type):
-                raise ValueError("Fn::GetAtt does not support complex datastructures")
-        return seq
-    else:
-        raise ValueError("Fn::GetAtt only supports string or list values")
+    pass
 
 
 def _tag_constructor(loader, tag_suffix, node):
-    if tag_suffix not in CFN_FNS and tag_suffix not in CFN_TAGS:
-        raise ValueError(
-            "Bad tag: !{tag_suffix}. Supported tags are: "
-            "{supported_tags}".format(
-                tag_suffix=tag_suffix,
-                supported_tags=", ".join(sorted(CFN_TAGS + CFN_FNS)),
-            )
-        )
-
-    if tag_suffix in CFN_FNS:
-        tag_suffix = "Fn::{tag_suffix}".format(tag_suffix=tag_suffix)
-
-    data = {}
-    yield data
-
-    if tag_suffix == "Fn::GetAtt":
-        constructor = partial(_getatt_constructor, (loader,))
-    elif isinstance(node, yaml.ScalarNode):
-        constructor = loader.construct_scalar
-    elif isinstance(node, yaml.SequenceNode):
-        constructor = loader.construct_sequence
-    elif isinstance(node, yaml.MappingNode):
-        constructor = loader.construct_mapping
-
-    data[tag_suffix] = constructor(node)
+    pass
 
 
 class CfnYamlLoader(yaml.SafeLoader):

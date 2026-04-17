@@ -34,31 +34,7 @@ def dump_config(ctx, to_file, path):
 
     :param path: Path to execute the command on or path to stack group
     """
-    context = SceptreContext(
-        command_path=path,
-        command_params=ctx.params,
-        project_path=ctx.obj.get("project_path"),
-        user_variables=ctx.obj.get("user_variables"),
-        output_format=ctx.obj.get("output_format"),
-        options=ctx.obj.get("options"),
-        ignore_dependencies=ctx.obj.get("ignore_dependencies"),
-    )
-    plan = SceptrePlan(context)
-    responses = plan.dump_config()
-
-    output_format = "json" if context.output_format == "json" else "yaml"
-
-    for stack, config in responses.items():
-        stack_name = stack.external_name
-
-        if to_file:
-            file_path = Path(".dump") / stack_name / f"config.{output_format}"
-            logger.info(f"{stack_name} dumping to {file_path}")
-            write(config, output_format, no_colour=True, file_path=file_path)
-            logger.info(f"{stack_name} dump to {file_path} complete.")
-
-        else:
-            write(config, output_format, no_colour=True)
+    pass
 
 
 @dump_group.command(name="template")
@@ -135,7 +111,4 @@ def dump_all(ctx, to_file, no_placeholders, path):
     :param path: Path to execute the command on.
     :type path: str
     """
-    ctx.invoke(dump_config, to_file=to_file, path=path)
-    ctx.invoke(
-        dump_template, to_file=to_file, no_placeholders=no_placeholders, path=path
-    )
+    pass

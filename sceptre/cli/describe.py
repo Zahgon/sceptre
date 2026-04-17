@@ -65,18 +65,4 @@ def describe_policy(ctx, path):
     :param path: Path to execute the command on.
     :type path: str
     """
-    context = SceptreContext(
-        command_path=path,
-        command_params=ctx.params,
-        project_path=ctx.obj.get("project_path"),
-        user_variables=ctx.obj.get("user_variables"),
-        options=ctx.obj.get("options"),
-        output_format=ctx.obj.get("output_format"),
-        no_colour=ctx.obj.get("no_colour"),
-        ignore_dependencies=ctx.obj.get("ignore_dependencies"),
-    )
-
-    plan = SceptrePlan(context)
-    responses = plan.get_policy()
-    for response in responses.values():
-        write(response, context.output_format, context.no_colour)
+    pass

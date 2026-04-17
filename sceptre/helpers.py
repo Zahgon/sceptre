@@ -220,12 +220,12 @@ def create_deprecated_alias_property(
     """
 
     def getter(self):
-        return getattr(self, alias_to)
+        pass
 
     getter.__name__ = alias_from
 
     def setter(self, value):
-        setattr(self, alias_to, value)
+        pass
 
     setter.__name__ = alias_from
 

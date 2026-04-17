@@ -33,12 +33,7 @@ def new_stack_group(ctx, stack_group):
     :param stack_group: Name of the StackGroup directory to create.
     :type stack_group: str
     """
-    cwd = ctx.obj.get("project_path")
-    for item in os.listdir(cwd):
-        # If already a config folder create a sub stack_group
-        if os.path.isdir(item) and item == "config":
-            config_dir = os.path.join(os.getcwd(), "config")
-            _create_new_stack_group(config_dir, stack_group)
+    pass
 
 
 @new_group.command("project", short_help="Creates a new project.")
@@ -54,31 +49,7 @@ def new_project(ctx, project_name):
     :param project_name: The name of the Sceptre Project to create.
     :type project_name: str
     """
-    cwd = os.getcwd()
-    sceptre_folders = {"config", "templates"}
-    project_folder = os.path.join(cwd, project_name)
-    try:
-        os.mkdir(project_folder)
-    except OSError as e:
-        # Check if stack_group folder already exists
-        if e.errno == errno.EEXIST:
-            raise ProjectAlreadyExistsError(
-                'Folder "{0}" already exists.'.format(project_name)
-            )
-        else:
-            raise
-
-    for folder in sceptre_folders:
-        folder_path = os.path.join(project_folder, folder)
-        os.makedirs(folder_path)
-
-    defaults = {
-        "project_code": project_name,
-        "region": os.environ.get("AWS_DEFAULT_REGION", ""),
-    }
-
-    config_path = os.path.join(cwd, project_name, "config")
-    _create_config_file(config_path, config_path, defaults)
+    pass
 
 
 def _create_new_stack_group(config_dir, new_path):
@@ -92,22 +63,7 @@ def _create_new_stack_group(config_dir, new_path):
     :param new_path: The directory path to the stack_group folder.
     :type new_path: str
     """
-    # Create full path to stack_group
-    folder_path = os.path.join(config_dir, new_path)
-    new_config_msg = "Do you want initialise config.yaml?"
-
-    # Make folders for the stack_group
-    try:
-        os.makedirs(folder_path)
-    except OSError as e:
-        # Check if stack_group folder already exists
-        if e.errno == errno.EEXIST:
-            new_config_msg = "StackGroup path exists. " + new_config_msg
-        else:
-            raise
-
-    if click.confirm(new_config_msg):
-        _create_config_file(config_dir, folder_path)
+    pass
 
 
 def _get_nested_config(config_dir, path):
@@ -122,14 +78,7 @@ def _get_nested_config(config_dir, path):
     :returns: The nested config.
     :rtype: dict
     """
-    config = {}
-    for root, _, files in os.walk(config_dir, followlinks=True):
-        # Check that folder is within the final stack_group path
-        if path.startswith(root) and "config.yaml" in files:
-            config_path = os.path.join(root, "config.yaml")
-            with open(config_path) as config_file:
-                config.update(yaml.safe_load(config_file))
-    return config
+    pass
 
 
 def _create_config_file(config_dir, path, defaults={}):
@@ -148,26 +97,4 @@ def _create_config_file(config_dir, path, defaults={}):
     :param defaults: Defaults to present to the user for config.
     :type defaults: dict
     """
-    config = dict.fromkeys(STACK_GROUP_CONFIG_ATTRIBUTES.required, "")
-    parent_config = _get_nested_config(config_dir, path)
-
-    # Add standard defaults
-    config.update(defaults)
-
-    # Add parent config values as defaults
-    config.update(parent_config)
-
-    # Ask for new values
-    for key, value in config.items():
-        config[key] = click.prompt("Please enter a {0}".format(key), default=value)
-
-    # Remove values if parent config are the same
-    config = {k: v for k, v in config.items() if parent_config.get(k) != v}
-
-    # Write config.yaml if config not empty
-    filepath = os.path.join(path, "config.yaml")
-    if config:
-        with open(filepath, "w") as config_file:
-            yaml.safe_dump(config, stream=config_file, default_flow_style=False)
-    else:
-        click.echo("No config.yaml file needed - covered by parent config.")
+    pass

@@ -26,12 +26,7 @@ from sceptre.stack import Stack
 
 def require_resolved(func) -> Callable:
     @functools.wraps(func)
-    def wrapped(self: "SceptrePlan", *args, **kwargs):
-        if self.launch_order is None:
-            raise RuntimeError(f"You cannot call {func.__name__}() before resolve().")
-        return func(self, *args, **kwargs)
-
-    return wrapped
+    pass
 
 
 class SceptrePlan(object):
@@ -123,9 +118,7 @@ class SceptrePlan(object):
         :param predicate: This callable should take a single Stack and return True if it should stay
             in the launch_order or False if it should be filtered out.
         """
-        for stack in self:
-            if not predicate(stack):
-                self.remove_stack_from_plan(stack)
+        pass
 
     def resolve(self, command, reverse=False):
         if command == self.command and reverse == self.reverse:
@@ -142,8 +135,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks and their templates.
         :rtype: dict
         """
-        self.resolve(command=self.template.__name__)
-        return self._execute(*args)
+        pass
 
     def create(self, *args):
         """
@@ -247,8 +239,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks and their resources.
         :rtype: dict
         """
-        self.resolve(command=self.describe_resources.__name__)
-        return self._execute(*args)
+        pass
 
     def describe_outputs(self, *args):
         """
@@ -257,8 +248,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks and their outputs.
         :rtype: dict
         """
-        self.resolve(command=self.describe_outputs.__name__)
-        return self._execute(*args)
+        pass
 
     def continue_update_rollback(self, *args):
         """
@@ -268,8 +258,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks
         :rtype: dict
         """
-        self.resolve(command=self.continue_update_rollback.__name__)
-        return self._execute(*args)
+        pass
 
     def set_policy(self, *args):
         """
@@ -290,8 +279,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks and their Stack policy.
         :rtype: dict
         """
-        self.resolve(command=self.get_policy.__name__)
-        return self._execute(*args)
+        pass
 
     def create_change_set(self, *args):
         """
@@ -348,8 +336,7 @@ class SceptrePlan(object):
         :returns: TA dictionary of Stacks and their Change Sets.
         :rtype: dict
         """
-        self.resolve(command=self.list_change_sets.__name__)
-        return self._execute(*args)
+        pass
 
     def get_status(self, *args):
         """
@@ -406,8 +393,7 @@ class SceptrePlan(object):
         :returns: A dictionary of Stacks and their template body.
         :rtype: dict
         """
-        self.resolve(command=self.generate.__name__)
-        return self._execute(*args)
+        pass
 
     def _valid_stack_paths(self):
         return [
@@ -444,8 +430,7 @@ class SceptrePlan(object):
 
         :returns: A list of detected drift against running stacks.
         """
-        self.resolve(command=self.drift_detect.__name__)
-        return self._execute(*args)
+        pass
 
     def drift_show(self, *args) -> Dict[Stack, str]:
         """
@@ -453,15 +438,13 @@ class SceptrePlan(object):
 
         :returns: A list of detected drift against running stacks.
         """
-        self.resolve(command=self.drift_show.__name__)
-        return self._execute(*args)
+        pass
 
     def dump_config(self, *args):
         """
         Dump the config for a stack.
         """
-        self.resolve(command=self.dump_config.__name__)
-        return self._execute(*args)
+        pass
 
     def dump_template(self, *args):
         """

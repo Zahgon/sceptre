@@ -83,25 +83,7 @@ class Template(object):
         :returns: The body of the CloudFormation template.
         :rtype: str
         """
-        if self._body is None:
-            type = self.handler_config.get("type")
-            handler_class = self._get_handler_of_type(type)
-            handler = handler_class(
-                name=self.name,
-                arguments={k: v for k, v in self.handler_config.items() if k != "type"},
-                sceptre_user_data=self.sceptre_user_data,
-                connection_manager=self.connection_manager,
-                stack_group_config=self.stack_group_config,
-            )
-            handler.validate()
-            body = handler.handle()
-            if isinstance(body, bytes):
-                body = body.decode("utf-8")
-            if not str(body).startswith("---"):
-                body = "---\n{}".format(body)
-            self._body = body
-
-        return self._body
+        pass
 
     def upload_to_s3(self):
         """
@@ -239,14 +221,7 @@ class Template(object):
         Helper to determine whether to use pkg_resources or importlib.metadata.
         https://docs.python.org/3/library/importlib.metadata.html
         """
-        if sys.version_info < (3, 10):
-            from pkg_resources import iter_entry_points
-
-            return iter_entry_points(group, name)
-        else:
-            from importlib.metadata import entry_points
-
-            return entry_points(group=group, name=name)
+        pass
 
     def _get_handler_of_type(self, type):
         """
@@ -257,17 +232,4 @@ class Template(object):
         :return: Instantiated TemplateHandler
         :rtype: class
         """
-        if not self._registry:
-            self._registry = {}
-
-            for entry_point in self._iterate_entry_points(
-                "sceptre.template_handlers", type
-            ):
-                self._registry[entry_point.name] = entry_point.load()
-
-        if type not in self._registry:
-            raise TemplateHandlerNotFoundError(
-                'Handler of type "{0}" not found'.format(type)
-            )
-
-        return self._registry[type]
+        pass

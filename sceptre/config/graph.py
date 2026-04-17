@@ -75,10 +75,7 @@ class StackGraph(object):
         :param stacks: A set of Stacks
         :type stacks: set
         """
-
-        for stack in stacks:
-            self._generate_edges(stack, stack.dependencies)
-        self.graph.remove_edges_from(nx.selfloop_edges(self.graph))
+        pass
 
     def _generate_edges(self, stack: Stack, dependencies: List[Stack]):
         """
@@ -90,18 +87,4 @@ class StackGraph(object):
         :param stack: A Sceptre Stack
         :param dependencies: a collection of dependency paths
         """
-        self.logger.debug(f"Generate dependencies for stack {stack}")
-        for dependency in set(dependencies):
-            self.graph.add_edge(dependency, stack)
-            try:
-                cycle = nx.find_cycle(self.graph, orientation="original")
-                cycle_str = ", ".join([f"{edge[0]} -> {edge[1]}" for edge in cycle])
-                raise CircularDependenciesError(
-                    f"Dependency cycle detected: {cycle_str}"
-                )
-            except nx.NetworkXNoCycle:
-                pass  # No cycle, continue
-            self.logger.debug(f"  Added dependency: {dependency}")
-
-        if not dependencies:
-            self.graph.add_node(stack)
+        pass

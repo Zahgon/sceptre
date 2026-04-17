@@ -62,9 +62,7 @@ def repr_str(dumper: Dumper, data: str) -> str:
     :param data: The string to serialize
     :return: The represented string
     """
-    if "\n" in data:
-        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
-    return dumper.represent_str(data)
+    pass
 
 
 def repr_odict(dumper: Dumper, data: ODict) -> str:
@@ -79,7 +77,7 @@ def repr_odict(dumper: Dumper, data: ODict) -> str:
     :param data: The ODict object to serialize
     :return: The serialized ODict
     """
-    return dumper.represent_dict(data)
+    pass
 
 
 yaml.add_representer(str, repr_str)

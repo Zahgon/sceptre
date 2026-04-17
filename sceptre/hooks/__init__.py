@@ -57,8 +57,7 @@ class HookProperty(object):
         """
 
         def setup(attr, key, value: Hook):
-            attr[key] = clone = value.clone_for_stack(instance)
-            clone.setup()
+            pass
 
         _call_func_on_values(setup, value, Hook)
         setattr(instance, self.name, value)
@@ -91,11 +90,7 @@ def add_stack_hooks(func):
 
     @wraps(func)
     def decorated(self, *args, **kwargs):
-        execute_hooks(self.stack.hooks.get("before_" + func.__name__))
-        response = func(self, *args, **kwargs)
-        execute_hooks(self.stack.hooks.get("after_" + func.__name__))
-
-        return response
+        pass
 
     return decorated
 
@@ -109,22 +104,6 @@ def add_stack_hooks_with_aliases(function_aliases: List[str]):
     """
 
     def decorator(func):
-        all_hook_names = [func.__name__] + function_aliases
-
-        @wraps(func)
-        def decorated(self, *args, **kwargs):
-            for hook in all_hook_names:
-                before_hook_name = f"before_{hook}"
-                execute_hooks(self.stack.hooks.get(before_hook_name))
-
-            response = func(self, *args, **kwargs)
-
-            for hook in all_hook_names:
-                after_hook_name = f"after_{hook}"
-                execute_hooks(self.stack.hooks.get(after_hook_name))
-
-            return response
-
-        return decorated
+        pass
 
     return decorator

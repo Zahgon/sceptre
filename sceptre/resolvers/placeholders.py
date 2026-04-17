@@ -65,7 +65,7 @@ def _create_explicit_resolver_placeholder(resolver: "resolvers.Resolver") -> str
     :param resolver: The resolver to create a placeholder for
     :return: The placeholder value
     """
-    return f"{{ {resolver} }}"
+    pass
 
 
 def _create_alphanumeric_placeholder(resolver: "resolvers.Resolver") -> str:
@@ -84,9 +84,7 @@ def _create_alphanumeric_placeholder(resolver: "resolvers.Resolver") -> str:
     :param resolver: The resolver to create a placeholder for
     :return: The placeholder value
     """
-    explicit_placeholder = _create_explicit_resolver_placeholder(resolver)
-    alphanum_placeholder = "".join(c for c in explicit_placeholder if c.isalnum())
-    return alphanum_placeholder
+    pass
 
 
 _placeholders = {

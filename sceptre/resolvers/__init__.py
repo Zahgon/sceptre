@@ -109,12 +109,7 @@ class CustomYamlTagBase:
         """Ensures all nested resolvers in this resolver's argument are also setup when this
         instance's setup method is called.
         """
-        self.setup()
-
-        def setup_nested(containing_list_or_dict, key, obj: Resolver):
-            obj._recursively_setup()
-
-        _call_func_on_values(setup_nested, self._argument, Resolver)
+        pass
 
     def _recursively_clone(self: Self, stack: "stack.Stack") -> Self:
         """Recursively clones the instance and its arguments.
@@ -126,29 +121,13 @@ class CustomYamlTagBase:
         Furthermore, all nested resolvers in this resolver's argument will also be cloned to ensure
         they themselves are also independent and fully configured for the current stack.
         """
-
-        def recursively_clone_arguments(obj):
-            if isinstance(obj, Resolver):
-                return obj._recursively_clone(stack)
-            if isinstance(obj, list):
-                return [recursively_clone_arguments(item) for item in obj]
-            elif isinstance(obj, dict):
-                return {
-                    key: recursively_clone_arguments(val) for key, val in obj.items()
-                }
-            return obj
-
-        argument = recursively_clone_arguments(self._argument)
-        clone = type(self)(argument, stack)
-        return clone
+        pass
 
     def clone_for_stack(self: Self, stack: "stack.Stack") -> Self:
         """
         Obtains a clone of the current object, setup and ready for use for a given Stack instance.
         """
-        clone = self._recursively_clone(stack)
-        clone._recursively_setup()
-        return clone
+        pass
 
     def setup(self):
         """
@@ -248,16 +227,7 @@ class ResolvableProperty(abc.ABC):
         # set on the CLASS and so instance variables on them are shared across all classes that
         # access them. Thus, we set this "get_in_progress" attribute on the stack instance rather
         # than the descriptor instance.
-        get_status_name = f"_{self.name}_get_in_progress"
-        if getattr(stack, get_status_name, False):
-            raise RecursiveResolve(
-                f"Resolving Stack.{self.name[1:]} required resolving itself"
-            )
-        setattr(stack, get_status_name, True)
-        try:
-            yield
-        finally:
-            setattr(stack, get_status_name, False)
+        pass
 
     @abc.abstractmethod
     def get_resolved_value(
@@ -337,41 +307,7 @@ class ResolvableContainerProperty(ResolvableProperty):
         :param stack_class: The class of the Stack instance.
         :return: The fully resolved container.
         """
-        keys_to_delete = []
-
-        def resolve(attr: Union[dict, list], key: Union[int, str], value: Resolver):
-            # Update the container key's value with the resolved value, if possible...
-            try:
-                result = self.resolve_resolver_value(value)
-                if result is None:
-                    self.logger.debug(
-                        f"Removing item {key} because resolver returned None."
-                    )
-                    # We gather up resolvers (and their immediate containers) that resolve to None,
-                    # since that really means the resolver resolves to nothing. This is not common,
-                    # but should be supported. We gather these rather than immediately remove them
-                    # because this function is called in the context of looping over that attr, so
-                    # we cannot alter its size until after the loop is complete.
-                    keys_to_delete.append((attr, key))
-                else:
-                    attr[key] = result
-            except RecursiveResolve:
-                # It's possible that resolving the resolver might attempt to access another
-                # resolvable property's value in this same container. In this case, we'll delay
-                # resolution and instead return a ResolveLater so the value can be resolved outside
-                # this recursion.
-                attr[key] = self.ResolveLater(
-                    stack,
-                    self.name,
-                    key,
-                    lambda: value.resolve(),
-                )
-
-        container = getattr(stack, self.name)
-        _call_func_on_values(resolve, container, Resolver)
-        delete_keys_from_containers(keys_to_delete)
-
-        return container
+        pass
 
     def assign_value_to_stack(self, stack: "stack.Stack", value: Union[dict, list]):
         """Assigns a COPY of the specified value to the stack instance. This method copies the value
@@ -380,8 +316,7 @@ class ResolvableContainerProperty(ResolvableProperty):
         :param stack: The stack to assign the value to
         :param value: The value to assign
         """
-        cloned = self._clone_container_with_resolvers(value, stack)
-        setattr(stack, self.name, cloned)
+        pass
 
     def _clone_container_with_resolvers(
         self, container: T_Container, stack: "stack.Stack"
@@ -393,41 +328,10 @@ class ResolvableContainerProperty(ResolvableProperty):
         :param stack: The stack the container is being copied for
         :return: The fully copied container with resolvers fully set up.
         """
-
-        def recurse(obj):
-            if isinstance(obj, Resolver):
-                return obj.clone_for_stack(stack)
-            if isinstance(obj, list):
-                return [recurse(item) for item in obj]
-            elif isinstance(obj, dict):
-                return {key: recurse(val) for key, val in obj.items()}
-            return obj
-
-        return recurse(container)
+        pass
 
     def _resolve_deferred_resolvers(self, stack: "stack.Stack", container: T_Container):
-        def raise_if_not_resolved(attr, key, value):
-            # If this function has been hit, it means that after attempting to resolve all the
-            # ResolveLaters, there STILL are ResolveLaters left in the container. Rather than
-            # continuing to try to resolve (possibly infinitely), we'll raise a RecursiveGet to
-            # break that infinite loop. This situation would happen if a resolver accesses a resolver
-            # in the same container, which then accesses another resolver (possibly the same one) in
-            # the same container.
-            raise RecursiveResolve(
-                f"Resolving Stack.{self.name[1:]} required resolving itself"
-            )
-
-        has_been_resolved_attr_name = f"{self.name}_is_resolved"
-        if not getattr(stack, has_been_resolved_attr_name, False):
-            # We set it first rather than after to avoid entering this block again on this property
-            # for this stack.
-            setattr(stack, has_been_resolved_attr_name, True)
-            _call_func_on_values(
-                lambda attr, key, value: value(), container, self.ResolveLater
-            )
-            # Search the container to see if there are any ResolveLaters left;
-            # Raise a RecursiveResolve if there are.
-            _call_func_on_values(raise_if_not_resolved, container, self.ResolveLater)
+        pass
 
     class ResolveLater:
         """Represents a value that could not yet be resolved but can be resolved in the future."""
@@ -472,16 +376,7 @@ class ResolvableValueProperty(ResolvableProperty):
         :param stack_class: The class of the Stack instance
         :return: The fully resolved value
         """
-        raw_value = getattr(stack, self.name)
-        if isinstance(raw_value, Resolver):
-            value = self.resolve_resolver_value(raw_value)
-            # Overwrite the stored resolver value with the resolved value to avoid resolving the
-            # same value multiple times.
-            setattr(stack, self.name, value)
-        else:
-            value = raw_value
-
-        return value
+        pass
 
     def assign_value_to_stack(self, stack: "stack.Stack", value: Any):
         """Assigns the value to the Stack instance passed, setting up and cloning the value if it
@@ -490,6 +385,4 @@ class ResolvableValueProperty(ResolvableProperty):
         :param stack: The Stack instance to set the value on
         :param value: The value to set
         """
-        if isinstance(value, Resolver):
-            value = value.clone_for_stack(stack)
-        setattr(stack, self.name, value)
+        pass
